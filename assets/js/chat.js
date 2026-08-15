@@ -51,7 +51,7 @@
     const triggerBtn = document.createElement('button');
     triggerBtn.className = 'chat-trigger-btn';
     triggerBtn.id = 'chatTriggerBtn';
-    triggerBtn.setAttribute('aria-label', 'Ask AI');
+    triggerBtn.setAttribute('aria-label', "Ask AI about Subhaan's work");
     triggerBtn.innerHTML = `
       <span class="chat-trigger-icon">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
@@ -135,6 +135,35 @@
         handleSend();
       }
     });
+
+    // Accessibility: Focus trap & Esc to close
+    chatWin.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        chatWin.classList.remove('active');
+        triggerBtn.focus();
+        return;
+      }
+      
+      if (e.key === 'Tab') {
+        const focusable = chatWin.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+        if (focusable.length === 0) return;
+        
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            last.focus();
+            e.preventDefault();
+          }
+        } else {
+          if (document.activeElement === last) {
+            first.focus();
+            e.preventDefault();
+          }
+        }
+      }
+    });
   }
 
   function handleSend() {
@@ -202,7 +231,7 @@
     msgDiv.appendChild(bubble);
     msgsContainer.appendChild(msgDiv);
 
-    let formattedText = text
+    const formattedText = text
       .replace(/(^|\n)[\*\-] /g, '$1• ')
       .replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:)[^\s)]+)\)/g, '<a___SPACE___href="$2"___SPACE___target="_blank"___SPACE___class="chat-escalation-link">$1</a>')
       .replace(/(^|\s)(https?:\/\/[a-zA-Z0-9-._~:/?#[\]@!$&'()*+,;=%]+)/g, '$1<a___SPACE___href="$2"___SPACE___target="_blank"___SPACE___class="chat-escalation-link">$2</a>')
@@ -215,7 +244,7 @@
 
     function streamNextWord() {
       if (currentIndex < words.length) {
-        let wordStr = words[currentIndex];
+        const wordStr = words[currentIndex];
         if (wordStr.includes('<br>')) {
           const parts = wordStr.split('<br>');
           parts.forEach((p, i) => {

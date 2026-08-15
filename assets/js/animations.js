@@ -4,12 +4,13 @@
  * Direct GSAP tweens only on elements that don't have .reveal class.
  */
 document.addEventListener('portfolio:ready', () => {
-  const hasGSAP = typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined';
+  const hasGSAP = typeof gsap !== 'undefined';
 
   if (hasGSAP) {
-    gsap.registerPlugin(ScrollTrigger);
     initHeroEntrance();
     initHeroLottie();
+    initLenis();
+    initCustomCursor();
     
     // Delay other sections rendering by 600ms for gradual loading effect
     setTimeout(() => {
@@ -48,12 +49,70 @@ document.addEventListener('portfolio:ready', () => {
    CSS transitions handle the visual (no opacity conflict)
    ══════════════════════════════════════════════════════════════ */
 function initScrollReveal() {
-  gsap.utils.toArray('.reveal').forEach(el => {
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 90%',
-      toggleActions: 'play none none none',
-      onEnter: () => el.classList.add('is-visible'),
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { 
+        e.target.classList.add('is-visible'); 
+        obs.unobserve(e.target); 
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+}
+
+/* ══════════════════════════════════════════════════════════════
+   LENIS SMOOTH SCROLL & CUSTOM CURSOR
+   ══════════════════════════════════════════════════════════════ */
+function initLenis() {
+  if (typeof Lenis === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+
+  const lenis = new Lenis({
+    lerp: 0.08,
+    smoothWheel: true,
+  });
+
+  lenis.on('scroll', ScrollTrigger.update);
+}
+
+function initCustomCursor() {
+  if (typeof gsap === 'undefined' || window.matchMedia('(hover: none)').matches) return;
+
+  const cursor = document.createElement('div');
+  cursor.className = 'custom-cursor';
+  document.body.appendChild(cursor);
+
+  // QuickTo methods for high performance
+  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.15, ease: 'power3' });
+  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.15, ease: 'power3' });
+
+  window.addEventListener('mousemove', (e) => {
+    // Offset by -10px because cursor width is 20px (centered)
+    xTo(e.clientX - 10);
+    yTo(e.clientY - 10);
+  });
+
+  // Magnetic and hover effects
+  const magneticEls = document.querySelectorAll('.cta-btn, .filter-btn, .menu-toggle, a');
+  magneticEls.forEach((el) => {
+    el.addEventListener('mouseenter', () => cursor.classList.add('cursor-hover'));
+    el.addEventListener('mouseleave', () => {
+      cursor.classList.remove('cursor-hover');
+      if (el.classList.contains('cta-btn') || el.classList.contains('filter-btn')) {
+        gsap.to(el, { x: 0, y: 0, duration: 0.4, ease: 'power2.out' });
+      }
+    });
+    el.addEventListener('mousemove', (e) => {
+      if (el.classList.contains('cta-btn') || el.classList.contains('filter-btn')) {
+        const rect = el.getBoundingClientRect();
+        const hx = rect.left + rect.width / 2;
+        const hy = rect.top + rect.height / 2;
+        gsap.to(el, {
+          x: (e.clientX - hx) * 0.2,
+          y: (e.clientY - hy) * 0.2,
+          duration: 0.4,
+          ease: 'power2.out'
+        });
+      }
     });
   });
 }
@@ -85,17 +144,15 @@ function initCountUp() {
   const stats = document.querySelectorAll('[data-count-to]');
   if (!stats.length) return;
 
-  stats.forEach(el => {
-    const target = parseFloat(el.dataset.countTo);
-    const suffix = el.dataset.suffix || '';
-    const prefix = el.dataset.prefix || '';
-    const isInt   = Number.isInteger(target);
+  const obs = new IntersectionObserver((entries, observer) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const el = entry.target;
+        const target = parseFloat(el.dataset.countTo);
+        const suffix = el.dataset.suffix || '';
+        const prefix = el.dataset.prefix || '';
+        const isInt   = Number.isInteger(target);
 
-    ScrollTrigger.create({
-      trigger: el,
-      start: 'top 88%',
-      once: true,
-      onEnter: () => {
         gsap.to({ val: 0 }, {
           val: target,
           duration: 1.8,
@@ -108,9 +165,12 @@ function initCountUp() {
             el.textContent = prefix + (isInt ? target : target.toFixed(1)) + suffix;
           },
         });
-      },
+        observer.unobserve(el);
+      }
     });
-  });
+  }, { threshold: 0.1 });
+
+  stats.forEach(el => obs.observe(el));
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -453,6 +513,7 @@ function initParticleNetwork() {
   const hero = document.getElementById('homepage-main');
   if (!hero) return;
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (window.matchMedia('(hover: none)').matches) return;
 
   const canvas = document.createElement('canvas');
   canvas.className = 'hero-particles-canvas';
@@ -506,9 +567,9 @@ function initParticleNetwork() {
   const update = () => {
     points.forEach(p => {
       // Magnetic interaction
-      let dx = mouse.x - p.x;
-      let dy = mouse.y - p.y;
-      let dist = Math.sqrt(dx * dx + dy * dy);
+      const dx = mouse.x - p.x;
+      const dy = mouse.y - p.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
       
       // Repulsion force (Fluid & Gentle)
       if (mouse.active && dist < mouseRadius) {
@@ -522,8 +583,8 @@ function initParticleNetwork() {
       }
 
       // Spring back to base position
-      let bx = p.baseX - p.x;
-      let by = p.baseY - p.y;
+      const bx = p.baseX - p.x;
+      const by = p.baseY - p.y;
       
       // Spring constant
       p.vx += bx * 0.05; // Softer spring
@@ -545,9 +606,9 @@ function initParticleNetwork() {
     for (let i = 0; i < points.length; i++) {
       const p1 = points[i];
       
-      let mdx = mouse.x - p1.baseX;
-      let mdy = mouse.y - p1.baseY;
-      let mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+      const mdx = mouse.x - p1.baseX;
+      const mdy = mouse.y - p1.baseY;
+      const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
       
       let pointIntensity = 0;
       if (mouse.active) {

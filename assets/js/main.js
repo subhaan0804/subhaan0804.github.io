@@ -92,23 +92,43 @@ function initProjectFilters() {
     btn.type = 'button';
     btn.className = `filter-btn${category === 'All' ? ' active' : ''}`;
     btn.textContent = category;
+    btn.setAttribute('aria-pressed', category === 'All' ? 'true' : 'false');
     btn.dataset.filter = category;
 
     btn.addEventListener('click', () => {
-      filtersContainer.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-
-      grid.querySelectorAll('[data-tags]').forEach(card => {
-        if (category === 'All') { card.hidden = false; return; }
-
-        if (matchTags === '__hackathon__') {
-          card.hidden = card.dataset.hackathon !== 'true';
-          return;
-        }
-
-        const tags = (card.dataset.tags || '').split(',').filter(Boolean);
-        card.hidden = !tags.some(t => matchTags.includes(t));
+      filtersContainer.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('active');
+        b.setAttribute('aria-pressed', 'false');
       });
+      btn.classList.add('active');
+      btn.setAttribute('aria-pressed', 'true');
+
+      let visibleCount = 0;
+      grid.querySelectorAll('[data-tags]').forEach(card => {
+        let isVisible = false;
+        if (category === 'All') { 
+          isVisible = true; 
+        } else if (matchTags === '__hackathon__') {
+          isVisible = card.dataset.hackathon === 'true';
+        } else {
+          const tags = (card.dataset.tags || '').split(',').filter(Boolean);
+          isVisible = tags.some(t => matchTags.includes(t));
+        }
+        card.hidden = !isVisible;
+        if (isVisible) visibleCount++;
+      });
+      
+      // Announce filter results to screen readers
+      let liveRegion = document.getElementById('filter-results-announcer');
+      if (!liveRegion) {
+        liveRegion = document.createElement('div');
+        liveRegion.id = 'filter-results-announcer';
+        liveRegion.setAttribute('aria-live', 'polite');
+        liveRegion.setAttribute('aria-atomic', 'true');
+        liveRegion.className = 'visually-hidden';
+        document.body.appendChild(liveRegion);
+      }
+      liveRegion.textContent = `Showing ${visibleCount} project${visibleCount !== 1 ? 's' : ''}`;
     });
 
     filtersContainer.appendChild(btn);
@@ -153,22 +173,56 @@ function initCertFilter() {
   const grid = document.getElementById('cert-grid');
   if (!filterBar || !grid) return;
 
+  let itemsToShow = window.innerWidth <= 768 ? 4 : 6;
+  const loadMoreBtn = document.getElementById('cert-load-more-btn');
+  const loadMoreContainer = document.getElementById('cert-load-more-container');
+
+  function updatePagination() {
+    const activeFilter = filterBar.querySelector('.filter-btn.active').dataset.certFilter;
+    const allCards = Array.from(grid.querySelectorAll('.cert-card-simple'));
+    const matchedCards = allCards.filter(card => activeFilter === 'All' || card.dataset.certCategory === activeFilter);
+    
+    // Hide all first
+    allCards.forEach(c => c.style.display = 'none');
+    
+    // Show up to itemsToShow
+    matchedCards.slice(0, itemsToShow).forEach(c => c.style.display = '');
+    
+    // Toggle button visibility
+    if (matchedCards.length > itemsToShow) {
+      loadMoreContainer.style.display = 'block';
+    } else {
+      loadMoreContainer.style.display = 'none';
+    }
+  }
+
   filterBar.addEventListener('click', (e) => {
-    const btn = e.target.closest('.cert-filter-btn');
+    const btn = e.target.closest('.filter-btn');
     if (!btn) return;
 
-    filterBar.querySelectorAll('.cert-filter-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-
-    const filter = btn.dataset.certFilter;
-    grid.querySelectorAll('.cert-card-simple').forEach(card => {
-      const match = filter === 'All' || card.dataset.certCategory === filter;
-      card.style.display = match ? '' : 'none';
+    filterBar.querySelectorAll('.filter-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-pressed', 'false');
     });
+    btn.classList.add('active');
+    btn.setAttribute('aria-pressed', 'true');
 
-    // Trigger timeline flow redraw!
+    // Reset pagination on filter change
+    itemsToShow = window.innerWidth <= 768 ? 4 : 6;
+    updatePagination();
     document.dispatchEvent(new CustomEvent('portfolio:cert-filter-changed'));
   });
+
+  if (loadMoreBtn) {
+    loadMoreBtn.addEventListener('click', () => {
+      itemsToShow += window.innerWidth <= 768 ? 4 : 6;
+      updatePagination();
+      document.dispatchEvent(new CustomEvent('portfolio:cert-filter-changed'));
+    });
+  }
+
+  // Initial call
+  updatePagination();
 }
 
 function initButtonAnimations() {
@@ -185,6 +239,7 @@ function initButtonAnimations() {
 function initRainEffect() {
   const canvas = document.getElementById('rain-canvas');
   if (!canvas) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const ctx = canvas.getContext('2d');
   
   let w, h;
@@ -220,51 +275,64 @@ function initRainEffect() {
     });
   }
 
-  function loop() {
-    ctx.clearRect(0, 0, w, h);
-    
-    if (Math.random() < 0.4) createDrop();
-    if (Math.random() < 0.4) createDrop();
+    let rafId;
+    let isIntersecting = false;
 
-    // Update and draw drops
-    for (let i = drops.length - 1; i >= 0; i--) {
-      const d = drops[i];
-      d.y += d.speed;
-      
-      ctx.beginPath();
-      ctx.moveTo(d.x, d.y);
-      ctx.lineTo(d.x, d.y + d.length);
-      ctx.strokeStyle = `rgba(255, 255, 255, ${d.opacity})`;
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      
-      if (d.y > d.targetY) {
-        createRipple(d.x, d.y);
-        drops.splice(i, 1);
+    const observer = new IntersectionObserver((entries) => {
+      isIntersecting = entries[0].isIntersecting;
+      if (isIntersecting && !rafId) {
+        loop();
+      } else if (!isIntersecting && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
       }
-    }
+    });
+    observer.observe(canvas);
 
-    // Update and draw ripples
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      const r = ripples[i];
-      r.radiusX += r.speed;
-      r.radiusY = r.radiusX * 0.3; // Perspective flatten for 3D look
-      r.opacity -= 0.005;
+    function loop() {
+      if (!isIntersecting) return;
+      ctx.clearRect(0, 0, w, h);
       
-      if (r.opacity <= 0) {
-        ripples.splice(i, 1);
-        continue;
+      if (Math.random() < 0.4) createDrop();
+      if (Math.random() < 0.4) createDrop();
+
+      // Update and draw drops
+      for (let i = drops.length - 1; i >= 0; i--) {
+        const d = drops[i];
+        d.y += d.speed;
+        
+        ctx.beginPath();
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x, d.y + d.length);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${d.opacity})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        
+        if (d.y > d.targetY) {
+          createRipple(d.x, d.y);
+          drops.splice(i, 1);
+        }
+      }
+
+      // Update and draw ripples
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.radiusX += r.speed;
+        r.radiusY = r.radiusX * 0.3; // Perspective flatten for 3D look
+        r.opacity -= 0.005;
+        
+        if (r.opacity <= 0) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        
+        ctx.beginPath();
+        ctx.ellipse(r.x, r.y, r.radiusX, r.radiusY, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${r.opacity})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
       }
       
-      ctx.beginPath();
-      ctx.ellipse(r.x, r.y, r.radiusX, r.radiusY, 0, 0, Math.PI * 2);
-      ctx.strokeStyle = `rgba(255, 255, 255, ${r.opacity})`;
-      ctx.lineWidth = 1;
-      ctx.stroke();
+      rafId = requestAnimationFrame(loop);
     }
-    
-    requestAnimationFrame(loop);
-  }
-  
-  loop();
 }

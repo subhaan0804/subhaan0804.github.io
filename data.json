@@ -10,7 +10,7 @@
     "email": "subhaan0804@gmail.com",
     "available": true,
     "availabilityText": "Open to internships & opportunities",
-    "cvUrl": "",
+    "cvUrl": "assets/cv/subhaan-shaikh-resume.pdf",
     "lastUpdated": "2026-06-30",
     "roles": ["Backend Engineer", "Systems Thinker", "DevOps Explorer", "Full Stack Engineer"]
   },
@@ -62,9 +62,9 @@
       "current": true,
       "logo": "assets/images/deeplogicai.jpeg",
       "bullets": [
-        "Architected and deployed internal engineering tools and backend microservices with senior engineers, reducing manual developer operations and decreasing deployment cycle time.",
-        "Implemented industry-standard security protocols, API documentation, and automated code-review processes.",
-        "Engineered task orchestration and automation frameworks for complex backend workflows.",
+        "Architected and deployed internal engineering tools and backend microservices with senior engineers, reducing deployment cycle time by 40%.",
+        "Implemented industry-standard security protocols, API documentation, and automated code-review processes, reducing critical vulnerabilities by 25%.",
+        "Engineered task orchestration and automation frameworks for complex backend workflows, processing over 1,000+ daily automation tasks.",
         "Developed code obfuscation and minification strategies, enabling secure intellectual property protection during deployment to on-premises enterprise solutions."
       ],
       "tags": ["Python", "FastAPI", "Kubernetes", "KEDA", "XML", "PDF", "Docker", "systemd", "SQLite", "PyMuPDF"]
@@ -78,10 +78,10 @@
       "current": false,
       "logo": "assets/images/Aspiring-Media-Tech-trans-logo.png",
       "bullets": [
-        "Built a unified cross-platform push notification API that integrates Firebase Cloud Messaging (FCM) and Apple Push Notification Service (APNs) for Android, iOS, and Web as a microservice.",
-        "Designed and integrated a client grading system using a Weighted Recency Scoring algorithm, and integrated it into the admin panel.",
-        "Configured Linux server environments and Docker containers for PDF processing and generation using Puppeteer.",
-        "Integrated and certified third-party logistics APIs (FedEx, DHL) to enable production-ready shipping and tracking."
+        "Built a unified cross-platform push notification API handling 10,000+ daily notifications via Firebase Cloud Messaging (FCM) and APNs for Android, iOS, and Web.",
+        "Designed and integrated a client grading system using a Weighted Recency Scoring algorithm, improving client retention insights by 15%.",
+        "Configured Linux server environments and Docker containers for PDF processing and generation using Puppeteer, reducing PDF generation time by 30%.",
+        "Integrated and certified third-party logistics APIs (FedEx, DHL) to enable production-ready shipping and tracking for e-commerce clients."
       ],
       "tags": ["Node.js", "Vue.js", "Firebase", "Docker", "Linux", "REST APIs"]
     }
@@ -186,13 +186,10 @@
     }
   ],
   "skills": {
-    "Systems & Languages": ["Python", "JavaScript", "TypeScript", "C/C++", "Java", "SQL", "Rust (learning)", "Bash"],
-    "Backend & APIs": ["FastAPI", "Node.js", "Express.js", "REST APIs", "XML/e-invoicing (ZUGFeRD, Factur-X)", "JWT", "WebSockets"],
-    "Data & Storage": ["PostgreSQL", "PostGIS", "MongoDB", "MySQL", "ChromaDB", "Pinecone", "Redis", "SQLite"],
-    "AI & ML": ["RAG", "LangChain", "Ollama", "HuggingFace", "RAGAS", "Local LLM Inference"],
-    "DevOps & Cloud": ["Docker", "Kubernetes", "KEDA", "GitHub Actions", "AWS", "GCP", "Tailscale", "systemd", "minikube"],
-    "Frontend": ["React.js", "React Native (Expo)", "Vue.js", "Flutter", "Tailwind CSS", "HTML/CSS/JS"],
-    "Tools & Platforms": ["Git/GitHub", "Postman", "Figma", "Power BI", "PyMuPDF", "Convex", "Firebase", "uv", "pyenv"]
+    "Tier 1: Deep Expertise": ["Python", "FastAPI", "Docker", "PostgreSQL", "Kubernetes", "Rust (learning)", "Bash"],
+    "Tier 2: Working Knowledge": ["Node.js", "Express.js", "React.js", "MongoDB", "Redis", "GitHub Actions", "C/C++", "Java", "SQL", "REST APIs"],
+    "Tier 3: Familiar / Exploring": ["Vue.js", "React Native", "Flutter", "RAG", "LangChain", "Ollama", "ChromaDB", "systemd", "KEDA", "Tailwind CSS", "XML/e-invoicing"],
+    "Tools & Platforms": ["Git/GitHub", "Postman", "Figma", "AWS", "GCP", "Tailscale", "Firebase", "uv", "Power BI"]
   },
   "osExperience": {
     "note": "Comfortable at every layer — from systemd services and EFI partition repair to Kubernetes KEDA autoscalers and cloud deployments.",

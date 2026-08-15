@@ -1,4 +1,4 @@
-/* ── Achievement stat strip ──────────────────────────────────── */
+* ── Achievement stat strip ──────────────────────────────────── */
 #achievements {
     margin-top: 0;
     padding: 0;
@@ -961,6 +961,13 @@
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
+.hackathon-initial {
+    font-size: 4rem;
+    color: rgba(255,255,255,0.1);
+    font-weight: bold;
+    font-family: monospace;
+}
+
 .hackathon-image-wrap img {
     width: 100%;
     height: 100%;
@@ -1638,8 +1645,10 @@ main > section {
     grid-column: 3;
     justify-self: end;
     display: none;
-    background: none;
-    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: var(--clr-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--clr-border);
     color: var(--primary-special-color);
     font-size: 1.1rem;
     cursor: pointer;
@@ -1865,7 +1874,7 @@ main > section {
 
     /* Hero */
     #homepage-main {
-        background-image: url('../images/phone-homepage-background.webp');
+        background-image: none;
     }
 
     .homepage-header-text {
@@ -2329,6 +2338,13 @@ button,
     pointer-events: none;
 }
 
+@media (max-width: 768px) {
+    .quote-wave-bg {
+        mask-size: 1000px 100%;
+        -webkit-mask-size: 1000px 100%;
+    }
+}
+
 .quote-content {
     position: relative;
     display: flex;
@@ -2750,4 +2766,46 @@ button,
     display: flex;
     gap: 0.65rem;
     flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Responsive Fixes (Audit 04)
+   ========================================================================== */
+
+/* Filter Buttons (Projects & Certs) - Scrollable on mobile */
+@media (max-width: 768px) {
+  .filter-bar, #project-filters {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      padding-bottom: 0.5rem; /* Space for scrollbar */
+      -webkit-overflow-scrolling: touch;
+      /* Add fade mask to indicate scroll */
+      -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+      mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+
+  .filter-bar::-webkit-scrollbar,
+  #project-filters::-webkit-scrollbar {
+      height: 4px;
+  }
+
+  .filter-bar::-webkit-scrollbar-track,
+  #project-filters::-webkit-scrollbar-track {
+      background: transparent;
+  }
+
+  .filter-bar::-webkit-scrollbar-thumb,
+  #project-filters::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+  }
+
+  .filter-btn {
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      white-space: nowrap;
+  }
 }

@@ -1,3 +1,11 @@
+.card {
+    background: var(--clr-glass);
+    border: 1px solid var(--clr-border);
+    border-radius: var(--custom-border-radius);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
 * {
     padding: 0;
     margin: 0;
@@ -6,7 +14,6 @@
 }
 
 html {
-    scroll-behavior: smooth;
 }
 
 ::placeholder {
@@ -14,8 +21,8 @@ html {
 }
 :root {
     /* ── Edit these 5 lines to retheme the entire site ───────── */
-    --clr-gold:    #F4D35E;
-    --clr-orange:  #EE964B;
+    --clr-gold:    #FFD700;
+    --clr-orange:  #FF8C00;
     --clr-red:     #F95738;
     --clr-navy:    #0D3B66;
     --clr-cream:   #FAF0CA;
@@ -96,6 +103,9 @@ html {
 
 .primary-btn:focus:not(:focus-visible) { outline: none; }
 
+.noise--fine { background-size: 150px; opacity: var(--noise-grain, 0.22); }
+[data-grain="0.22"] { --noise-grain: 0.22; }
+
 .primary-btn:hover {
     background-color: var(--clr-orange);
     transform: translateY(-1.5px);
@@ -164,8 +174,13 @@ html {
     transform: translateY(1px);
 }
 
-/* Unified Button Style (White/Cream) */
-.cta-fill, .cta-outline {
+.cta-fill {
+    background: var(--clr-gold);
+    color: var(--clr-bg);
+    border-color: var(--clr-gold);
+}
+
+.cta-outline {
     background: rgba(255, 255, 255, 0.05);
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
@@ -1329,4 +1344,145 @@ body {
     a[href^="mailto:"]::after {
         content: none;
     }
+}
+
+/* ==========================================================================
+   Responsive Fixes (Audit 04)
+   ========================================================================== */
+
+@media (max-width: 768px) {
+  /* Hero Section */
+  .hero-inner {
+    flex-direction: column-reverse;
+    gap: 2rem;
+    padding-inline: 1.5rem;
+  }
+  
+  .hero-visual {
+    flex: none;
+    width: 100%;
+    max-width: 100%;
+    min-height: 200px;
+  }
+  
+  .terminal-body {
+    font-size: 0.75rem;
+    min-height: 160px;
+  }
+
+  /* Achievement Strip */
+  .achievement-strip {
+    flex-direction: column;
+    margin-inline: 1rem;
+    border-radius: var(--custom-border-radius);
+  }
+  
+  .achievement-item {
+    flex: none;
+    width: 100%;
+    border-right: none;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    padding: 1.25rem 1.5rem;
+  }
+  
+  .achievement-item:last-child { 
+    border-bottom: none; 
+  }
+  
+  .achievement-number { 
+    font-size: clamp(2rem, 8vw, 2.75rem); 
+  }
+
+  /* Projects Grid */
+  #projects-grid {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  #projects-grid { 
+    grid-template-columns: repeat(2, 1fr); 
+  }
+}
+
+/* ==========================================================================
+   Accessibility Fixes (Audit 06)
+   ========================================================================== */
+
+/* Unified focus system */
+:focus-visible {
+  outline: 2px solid var(--clr-gold);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* For elements where outline clips */
+.btn:focus-visible,
+.primary-btn:focus-visible,
+.cta-btn:focus-visible,
+.filter-btn:focus-visible,
+.deep-dive-toggle:focus-visible,
+.cert-filter-btn:focus-visible,
+.social-icon:focus-visible {
+  box-shadow: 0 0 0 3px var(--clr-bg), 0 0 0 5px var(--clr-gold);
+  outline: none; /* override default if needed */
+}
+
+/* Touch target utility */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Custom Cursor */
+.custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  background-color: var(--clr-gold);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s, background-color 0.3s;
+}
+.custom-cursor.cursor-hover {
+  width: 50px;
+  height: 50px;
+  background-color: transparent;
+  border: 1px solid var(--clr-gold);
+}
+
+/* Lenis recommended CSS */
+html.lenis, html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+.lenis.lenis-scrolling iframe {
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body, a, button, input, select, textarea, .menu-toggle {
+    cursor: none !important;
+  }
+  
+  /* Disable smooth scrolling on html when Lenis is active (fallback safeguard) */
+  html {
+    scroll-behavior: auto !important;
+  }
 }

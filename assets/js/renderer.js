@@ -189,7 +189,7 @@ const PortfolioRenderer = (() => {
               html: '&times;',
             }),
           ]),
-          ...['Home', 'About', 'Experience', 'Education', 'Skills', 'Projects', 'Certifications', 'Hackathons', 'Contact'].map((label) => {
+          ...['Home', 'About', 'Projects', 'Experience', 'Skills', 'Education', 'Certifications', 'Hackathons', 'Contact'].map((label) => {
             const id = label.toLowerCase();
             return el('li', {}, [el('a', { href: id === 'home' ? '#' : `#${id}`, text: label })]);
           }),
@@ -245,8 +245,7 @@ const PortfolioRenderer = (() => {
               cvBtn,
             ]),
           ]),
-          el('div', { id: 'hero-lottie', className: 'hero-visual' }, [
-            el('div', { id: 'hero-lottie-canvas', className: 'hero-lottie-canvas' }),
+          el('div', { id: 'hero-lottie', className: 'hero-visual', 'aria-label': 'Animated terminal illustration showing code deployment flow', role: 'img' }, [
             renderTerminalMock(),
           ]),
         ]),
@@ -259,6 +258,9 @@ const PortfolioRenderer = (() => {
     if (!section || !(data.achievements || []).length) return;
 
     section.replaceChildren(
+      el('div', { className: 'achievement-eyebrow mb-2 ml-4', style: 'font-family: monospace; font-size: 0.75rem; color: var(--clr-gold); text-align: left; letter-spacing: 2px;' }, [
+        el('span', { text: 'KEY METRICS' })
+      ]),
       el('div', { className: 'achievement-strip reveal' },
         data.achievements.map((item) => {
           const prefix = item.prefix || '';
@@ -376,7 +378,7 @@ const PortfolioRenderer = (() => {
         const p = particles[i];
         let pt = t - p.timeOffsetFrac; if (pt < 0) pt = 0; else if (pt > 1) pt = 1;
         const bump = Math.sin(Math.PI * pt), eased = pt < 0.5 ? 4 * pt * pt * pt : 1 - Math.pow(-2 * pt + 2, 3) / 2;
-        let r = p.rA + (p.rB - p.rA)*eased, g = p.gA + (p.gB - p.gA)*eased, b = p.bA + (p.bB - p.bA)*eased, a = p.aA + (p.aB - p.aA)*eased;
+        const r = p.rA + (p.rB - p.rA)*eased, g = p.gA + (p.gB - p.gA)*eased, b = p.bA + (p.bB - p.bA)*eased, a = p.aA + (p.aB - p.aA)*eased;
         const alpha = a * particleOp * p.distFade;
         if (alpha > 0.02) {
           ctx.fillStyle = `rgba(${r|0},${g|0},${b|0},${alpha})`;
@@ -410,7 +412,7 @@ const PortfolioRenderer = (() => {
     }
 
     items.forEach(item => {
-      let img = new Image();
+      const img = new Image();
       img.onload = checkLoad;
       img.src = item.img;
       images.push(img);
@@ -487,7 +489,7 @@ const PortfolioRenderer = (() => {
       }
     };
 
-    about.className = ''; // Remove quote-section class from the wrapper to avoid full-screen stretching on the paragraphs
+    // Removed about.className = ''; to preserve classes
     
     const quoteBlock = el('div', { className: 'quote-section' }, [
       el('div', { className: 'quote-wave-bg' }),
@@ -576,10 +578,10 @@ const PortfolioRenderer = (() => {
               particleCanvas,
               magicStick,
             el('div', { className: 'top-stickers-row' }, [
-              el('img', { src: 'assets/images/arch.png', alt: 'Arch Linux', className: 'sticker-big', onerror: "this.src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/archlinux/archlinux-original.svg'" }),
-              el('img', { src: 'assets/images/windows11.png', alt: 'Windows 11', className: 'sticker-big' }),
-              el('img', { src: 'assets/images/ubuntu.png', alt: 'Ubuntu', className: 'sticker-big' }),
-              el('img', { src: 'assets/images/android.png', alt: 'Android', className: 'sticker-big' })
+              el('img', { src: 'assets/images/arch.png', alt: 'Arch Linux', className: 'sticker-big', width: '48', height: '48', onerror: "this.src='https://cdn.jsdelivr.net/gh/devicons/devicon/icons/archlinux/archlinux-original.svg'" }),
+              el('img', { src: 'assets/images/windows11.png', alt: 'Windows 11', className: 'sticker-big', width: '48', height: '48' }),
+              el('img', { src: 'assets/images/ubuntu.png', alt: 'Ubuntu', className: 'sticker-big', width: '48', height: '48' }),
+              el('img', { src: 'assets/images/android.png', alt: 'Android', className: 'sticker-big', width: '48', height: '48' })
             ])
             ];
           })()),
@@ -598,10 +600,11 @@ const PortfolioRenderer = (() => {
     const entries = data.experience || [];
 
     section.replaceChildren(
+      el('div', { className: 'section-header reveal' }, [
+        el('h2', { className: 'sub-title', text: 'Experience' }),
+        el('p', { className: 'section-desc', text: 'Professional journey building scalable systems and engineering tools.' })
+      ]),
       el('div', { className: 'linkedin-card reveal' }, [
-        el('div', { className: 'linkedin-card-header' }, [
-          el('h2', { className: 'linkedin-card-title', text: 'Experience' })
-        ]),
         entries.length
           ? el('div', { className: 'linkedin-experience-list' }, 
               entries.map((entry, index) => {
@@ -609,7 +612,7 @@ const PortfolioRenderer = (() => {
                 
                 return el('article', { className: 'linkedin-exp-item' + (index < entries.length - 1 ? ' has-divider' : '') }, [
                   el('div', { className: 'linkedin-exp-logo-wrap' }, [
-                    el('img', { className: 'linkedin-exp-logo', src: logoUrl, alt: `${entry.company} logo` })
+                    el('img', { className: 'linkedin-exp-logo', src: logoUrl, alt: `${entry.company} logo`, width: '48', height: '48' })
                   ]),
                   el('div', { className: 'linkedin-exp-content' }, [
                     el('h3', { className: 'linkedin-exp-role', text: entry.role }),
@@ -762,10 +765,11 @@ const PortfolioRenderer = (() => {
     const osExp = data.osExperience;
 
     section.replaceChildren(
+      el('div', { className: 'section-header reveal' }, [
+        el('h2', { className: 'sub-title', text: 'Skills' }),
+        el('p', { className: 'section-desc', text: 'Technical expertise across languages, frameworks, and tools.' })
+      ]),
       el('div', { className: 'linkedin-card reveal' }, [
-        el('div', { className: 'linkedin-card-header' }, [
-          el('h2', { className: 'linkedin-card-title', text: 'Skills' })
-        ]),
         el('div', { className: 'p-0 px-4 pb-4' }, [
           el(
             'div',
@@ -806,10 +810,11 @@ const PortfolioRenderer = (() => {
     const entries = data.education || [];
 
     section.replaceChildren(
+      el('div', { className: 'section-header reveal' }, [
+        el('h2', { className: 'sub-title', text: 'Education' }),
+        el('p', { className: 'section-desc', text: 'Academic background and foundational learning.' })
+      ]),
       el('div', { className: 'linkedin-card reveal' }, [
-        el('div', { className: 'linkedin-card-header' }, [
-          el('h2', { className: 'linkedin-card-title', text: 'Education' })
-        ]),
         entries.length
           ? el('div', { className: 'linkedin-experience-list' },
               entries.map((entry, index) => {
@@ -848,8 +853,9 @@ const PortfolioRenderer = (() => {
     }, categories.map((cat, i) =>
       el('button', {
         type: 'button',
-        className: `cert-filter-btn${i === 0 ? ' active' : ''}`,
+        className: `filter-btn${i === 0 ? ' active' : ''}`,
         'data-cert-filter': cat,
+        'aria-pressed': i === 0 ? 'true' : 'false',
         text: cat,
       })
     ));
@@ -861,7 +867,7 @@ const PortfolioRenderer = (() => {
           'data-cert-category': cert.category || 'Other',
         }, [
           el('div', { className: 'cert-image-wrap' }, [
-            el('img', { className: 'cert-image-bg', src: cert.image, alt: '' }),
+            el('img', { className: 'cert-image-bg', src: cert.image, alt: '', width: '300', height: '200' }),
             pictureImage(cert.image, cert.title)
           ]),
           el('div', { className: 'cert-content-simple' }, [
@@ -881,7 +887,10 @@ const PortfolioRenderer = (() => {
         el('h2', { className: 'sub-title', text: 'Certifications' }),
       ]),
       filterBar,
-      certGrid
+      certGrid,
+      el('div', { id: 'cert-load-more-container', style: 'text-align: center; margin-top: 2rem; display: none;' }, [
+        el('button', { type: 'button', id: 'cert-load-more-btn', className: 'cta-btn cta-outline touch-target', text: 'Show More' })
+      ])
     );
   }
 
@@ -897,11 +906,22 @@ const PortfolioRenderer = (() => {
     let currentIndex = 0;
 
     const track = el('div', { className: 'hackathon-slider-track' },
-      items.map((item) =>
-        el('article', { className: 'hackathon-card-full reveal' }, [
-          el('div', { className: 'hackathon-image-wrap' }, [
-            pictureImage('assets/images/hck-bg.jpg', item.name, { width: '100%', height: '100%', lazy: true, className: 'hck-img-skel' })
-          ]),
+      items.map((item) => {
+        const hash = Math.abs(item.name.split('').reduce((a, b) => a = ((a << 5) - a) + b.charCodeAt(0), 0));
+        const hue1 = hash % 360;
+        const hue2 = (hue1 + 60) % 360;
+        
+        const imageWrap = el('div', { className: 'hackathon-image-wrap' }, [
+          el('span', { text: item.name.charAt(0), className: 'hackathon-initial' })
+        ]);
+        // Set styles via CSSOM to bypass CSP unsafe-inline blocks
+        imageWrap.style.background = `linear-gradient(135deg, hsl(${hue1}, 60%, 15%), hsl(${hue2}, 60%, 10%))`;
+        imageWrap.style.display = 'flex';
+        imageWrap.style.alignItems = 'center';
+        imageWrap.style.justifyContent = 'center';
+        
+        return el('article', { className: 'hackathon-card-full reveal' }, [
+          imageWrap,
           el('div', { className: 'hackathon-content-wrap' }, [
             el('div', { className: 'hackathon-header-simple' }, [
               el('strong', { className: 'hackathon-title-simple', text: item.name }),
@@ -914,7 +934,7 @@ const PortfolioRenderer = (() => {
             item.tags?.length ? el('div', { className: 'tag-list mt-auto pt-3' }, renderTags(item.tags, 'tag tag-mono')) : null,
           ])
         ])
-      )
+      })
     );
 
     const chevronLeft = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>`;
@@ -1009,7 +1029,9 @@ const PortfolioRenderer = (() => {
           el('img', {
             src: 'https://visitor-badge.laobi.icu/badge?page_id=subhaan0804.subhaan0804.github.io&left_color=%23454545&right_color=%230084ff&height=25&format=true&radius=10',
             alt: 'Visitor Count',
-            className: 'd-block'
+            className: 'd-block',
+            width: '120',
+            height: '25'
           })
         ])
       ]),
@@ -1100,12 +1122,19 @@ const PortfolioRenderer = (() => {
     renderFooter(data);
   }
 
-  async function load(version = '1.0') {
-    const response = await fetch(`data.json?v=${version}`);
-    if (!response.ok) throw new Error(`Failed to load data.json (${response.status})`);
-    const data = await response.json();
-    renderAll(data);
-    return data;
+  async function load() {
+    try {
+      const version = new Date().getTime(); // Cache busting
+      const response = await fetch(`data.json?v=${version}`);
+      if (!response.ok) throw new Error(`Failed to load data.json (${response.status})`);
+      const data = await response.json();
+      renderAll(data);
+      return data;
+    } catch (error) {
+      console.error(error);
+      const main = document.getElementById('main');
+      if (main) main.innerHTML = '<div style="padding:4rem;text-align:center;color:red;">Error loading portfolio data. Please try refreshing the page.</div>';
+    }
   }
 
   return { load, renderAll, renderArchitectureDiagram };
