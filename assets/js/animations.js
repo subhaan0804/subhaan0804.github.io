@@ -6,10 +6,21 @@
 document.addEventListener('portfolio:ready', () => {
   const hasGSAP = typeof gsap !== 'undefined';
 
+  // Dismiss the page loader after 3 seconds for effect
+  const loader = document.getElementById('page-loader');
+  if (loader) {
+    setTimeout(() => {
+      loader.classList.add('is-hidden');
+      // Remove from DOM after transition to free memory
+      loader.addEventListener('transitionend', () => loader.remove(), { once: true });
+    }, 3200); // 3.2s delay as requested
+  }
+
   if (hasGSAP) {
     initHeroEntrance();
     initHeroLottie();
     initLenis();
+    initSmoothNavLinks();
     initCustomCursor();
     
     // Delay other sections rendering by 600ms for gradual loading effect
@@ -33,6 +44,18 @@ document.addEventListener('portfolio:ready', () => {
 
   document.addEventListener('portfolio:cert-filter-changed', () => {
     if (hasGSAP) initTimelineFlowLines();
+  });
+
+  // Pause all GSAP tweens when tab is hidden — saves CPU/GPU
+  document.addEventListener('visibilitychange', () => {
+    if (typeof gsap === 'undefined') return;
+    if (document.hidden) {
+      gsap.globalTimeline.pause();
+      if (window._lenis) window._lenis.stop();
+    } else {
+      gsap.globalTimeline.resume();
+      if (window._lenis) window._lenis.start();
+    }
   });
 
   let resizeTimer;
@@ -64,14 +87,54 @@ function initScrollReveal() {
    LENIS SMOOTH SCROLL & CUSTOM CURSOR
    ══════════════════════════════════════════════════════════════ */
 function initLenis() {
-  if (typeof Lenis === 'undefined' || typeof ScrollTrigger === 'undefined') return;
+  if (typeof Lenis === 'undefined') return;
 
-  const lenis = new Lenis({
-    lerp: 0.08,
+  // Store lenis globally so nav clicks can use it
+  window._lenis = new Lenis({
+    lerp: 0.1,
     smoothWheel: true,
+    touchMultiplier: 1.2,
   });
 
-  lenis.on('scroll', ScrollTrigger.update);
+  if (typeof ScrollTrigger !== 'undefined') {
+    window._lenis.on('scroll', ScrollTrigger.update);
+  }
+
+  // RAF loop
+  function raf(time) {
+    window._lenis.raf(time);
+    requestAnimationFrame(raf);
+  }
+  requestAnimationFrame(raf);
+}
+
+function initSmoothNavLinks() {
+  // Intercept all anchor clicks site-wide and route through Lenis
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link || !window._lenis) return;
+
+    const targetId = link.getAttribute('href');
+    const easing = (t) => 1 - Math.pow(1 - t, 4);
+
+    if (!targetId || targetId === '#') {
+      e.preventDefault();
+      const dist = Math.abs(window.scrollY);
+      const dur = Math.min(2.0, Math.max(0.6, dist / 2000));
+      window._lenis.scrollTo(0, { duration: dur, easing });
+      return;
+    }
+
+    const target = document.querySelector(targetId);
+    if (!target) return;
+
+    e.preventDefault();
+    const targetY = target.getBoundingClientRect().top + window.scrollY;
+    const dist = Math.abs(targetY - window.scrollY);
+    // Clamp: min 0.8s for short hops, max 2.2s for full-page travel
+    const dur = Math.min(2.2, Math.max(0.8, dist / 1800));
+    window._lenis.scrollTo(target, { offset: -80, duration: dur, easing });
+  });
 }
 
 function initCustomCursor() {
@@ -81,40 +144,49 @@ function initCustomCursor() {
   cursor.className = 'custom-cursor';
   document.body.appendChild(cursor);
 
-  // QuickTo methods for high performance
-  const xTo = gsap.quickTo(cursor, 'x', { duration: 0.15, ease: 'power3' });
-  const yTo = gsap.quickTo(cursor, 'y', { duration: 0.15, ease: 'power3' });
+  // QuickTo — duration 0.08 = near-instant, feels responsive but not snappy
+  const xTo = gsap.quickTo(cursor, 'left', { duration: 0.08, ease: 'power2.out' });
+  const yTo = gsap.quickTo(cursor, 'top',  { duration: 0.08, ease: 'power2.out' });
 
   window.addEventListener('mousemove', (e) => {
-    // Offset by -10px because cursor width is 20px (centered)
-    xTo(e.clientX - 10);
-    yTo(e.clientY - 10);
-  });
+    xTo(e.clientX);
+    yTo(e.clientY);
+  }, { passive: true });
 
-  // Magnetic and hover effects
-  const magneticEls = document.querySelectorAll('.cta-btn, .filter-btn, .menu-toggle, a');
-  magneticEls.forEach((el) => {
-    el.addEventListener('mouseenter', () => cursor.classList.add('cursor-hover'));
-    el.addEventListener('mouseleave', () => {
-      cursor.classList.remove('cursor-hover');
-      if (el.classList.contains('cta-btn') || el.classList.contains('filter-btn')) {
-        gsap.to(el, { x: 0, y: 0, duration: 0.4, ease: 'power2.out' });
-      }
-    });
-    el.addEventListener('mousemove', (e) => {
-      if (el.classList.contains('cta-btn') || el.classList.contains('filter-btn')) {
-        const rect = el.getBoundingClientRect();
+  // Event delegation — works on dynamic DOM (navbar links rendered after load)
+  const CLICKABLE = 'a, button, .cta-btn, .filter-btn, input, select, textarea, [role="button"]';
+  document.addEventListener('mouseenter', (e) => {
+    if (e.target.closest(CLICKABLE)) {
+      cursor.classList.add('cursor-hover');
+      // Magnetic effect only on buttons
+      const btn = e.target.closest('.cta-btn, .filter-btn');
+      if (btn) {
+        const rect = btn.getBoundingClientRect();
         const hx = rect.left + rect.width / 2;
         const hy = rect.top + rect.height / 2;
-        gsap.to(el, {
-          x: (e.clientX - hx) * 0.2,
-          y: (e.clientY - hy) * 0.2,
-          duration: 0.4,
-          ease: 'power2.out'
-        });
+        gsap.to(btn, { x: (e.clientX - hx) * 0.15, y: (e.clientY - hy) * 0.15, duration: 0.3, ease: 'power2.out' });
       }
-    });
-  });
+    }
+  }, true);
+
+  document.addEventListener('mouseleave', (e) => {
+    if (e.target.closest(CLICKABLE)) {
+      cursor.classList.remove('cursor-hover');
+      // Reset magnetic offset
+      const btn = e.target.closest('.cta-btn, .filter-btn');
+      if (btn) gsap.to(btn, { x: 0, y: 0, duration: 0.4, ease: 'elastic.out(1, 0.5)' });
+    }
+  }, true);
+
+  document.addEventListener('mousemove', (e) => {
+    const btn = e.target.closest('.cta-btn, .filter-btn');
+    if (btn) {
+      const rect = btn.getBoundingClientRect();
+      const hx = rect.left + rect.width / 2;
+      const hy = rect.top + rect.height / 2;
+      gsap.to(btn, { x: (e.clientX - hx) * 0.15, y: (e.clientY - hy) * 0.15, duration: 0.3, ease: 'power2.out' });
+    }
+  }, { passive: true });
 }
 
 /* ══════════════════════════════════════════════════════════════
@@ -151,12 +223,16 @@ function initCountUp() {
         const target = parseFloat(el.dataset.countTo);
         const suffix = el.dataset.suffix || '';
         const prefix = el.dataset.prefix || '';
-        const isInt   = Number.isInteger(target);
+        const isInt  = Number.isInteger(target);
+        const dir    = el.dataset.countDir === 'down';
 
-        gsap.to({ val: 0 }, {
+        // For countdown: start higher (e.g. 1.5x) and animate down to target
+        const startVal = dir ? Math.round(target * 2.5) : 0;
+
+        gsap.to({ val: startVal }, {
           val: target,
-          duration: 1.8,
-          ease: 'power2.out',
+          duration: dir ? 2.2 : 1.8,
+          ease: dir ? 'power1.in' : 'power2.out',
           onUpdate() {
             const v = isInt ? Math.round(this.targets()[0].val) : this.targets()[0].val.toFixed(1);
             el.textContent = prefix + v + suffix;

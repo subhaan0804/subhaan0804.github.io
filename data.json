@@ -10,9 +10,9 @@
     "email": "subhaan0804@gmail.com",
     "available": true,
     "availabilityText": "Open to internships & opportunities",
-    "cvUrl": "assets/cv/subhaan-shaikh-resume.pdf",
+    "cvUrl": "https://drive.google.com/file/d/1iFrCIQNu9j2tFH13H2cuy4LCDWieb3UI/view?usp=drive_link",
     "lastUpdated": "2026-06-30",
-    "roles": ["Backend Engineer", "Systems Thinker", "DevOps Explorer", "Full Stack Engineer"]
+    "roles": ["Full Stack Developer", "Backend Engineer"]
   },
   "social": {
     "github": "https://github.com/subhaan0804",
@@ -22,34 +22,32 @@
   },
   "achievements": [
     {
-      "stat": 1,
-      "suffix": "st",
-      "label": "Rank in College",
-      "detail": "Two consecutive semesters — 98.00% in 5th Semester Diploma"
-    },
-    {
-      "stat": 6,
-      "suffix": "+",
-      "label": "Hackathons",
-      "detail": "Top 10 at Codeverse 2.0, 3.0 · State Finalist at BitNBuild · National Round at Techathon 2.0"
+      "stat": 97,
+      "suffix": "%",
+      "label": "Diploma AGG",
+      "detail": "Overall aggregate across the full diploma program in Computer Engineering",
+      "countDir": "up"
     },
     {
       "stat": 2434,
       "prefix": "#",
       "label": "HackerRank Global",
-      "detail": "Maths Problem Solving · Indian Rank 1195"
+      "detail": "Ranked globally in Maths Problem Solving, Indian Rank 1195 out of thousands",
+      "countDir": "down"
     },
     {
-      "stat": 70,
+      "stat": 130,
       "suffix": "+",
-      "label": "LeetCode Problems",
-      "detail": "Data Structures & Algorithms — C, C++, JavaScript"
+      "label": "LeetCode Solved",
+      "detail": "Problems solved across Data Structures and Algorithms in C, C++ and JavaScript",
+      "countDir": "up"
     },
     {
-      "stat": 80,
+      "stat": 6,
       "suffix": "+",
-      "label": "Projects at MSBTE",
-      "detail": "State Finalist — selected from 80+ projects, recommended for SaaS commercialization"
+      "label": "Hackathons",
+      "detail": "Top 10 at Codeverse 2.0 and 3.0, State Finalist at BitNBuild, National Round at Techathon 2.0, Judge Appreciation at MEGAHACK 6.0 and HackCelestial 2.0",
+      "countDir": "up"
     }
   ],
   "experience": [

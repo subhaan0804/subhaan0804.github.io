@@ -77,9 +77,11 @@ const PortfolioRenderer = (() => {
         el('span', { className: 'terminal-title', text: 'subhaan@dev  ~  zsh' }),
       ]),
       el('pre', { className: 'terminal-body' }, [
-        ...lines.map(l => {
+        ...lines.flatMap((l, i) => {
           let content = l.text;
-          if (l.cmd) {
+          const isCmd = l.cmd;
+          
+          if (isCmd) {
             const parts = l.text.split(' ');
             if (parts.length >= 2) {
               const prompt = parts[0];
@@ -92,9 +94,16 @@ const PortfolioRenderer = (() => {
           } else if (/^[a-f0-9]{7} /.test(l.text)) {
             const hash = l.text.substring(0, 7);
             const rest = l.text.substring(7);
-            content = `<span class="term-hash">${hash}</span>${rest}`;
+            content = `<span class="term-hash">${hash}</span><span class="term-git-msg">${rest}</span>`;
           }
-          return el('code', { className: `terminal-line${l.cmd ? '' : ' terminal-output'}`, html: content });
+          
+          const lineEl = el('code', { className: `terminal-line${isCmd ? '' : ' terminal-output'}`, html: content });
+          
+          // Add a spacer before commands (except the very first one)
+          if (isCmd && i > 0) {
+            return [el('span', { className: 'terminal-spacer' }), lineEl];
+          }
+          return [lineEl];
         }),
         el('span', { className: 'terminal-cursor' }),
       ]),
@@ -214,8 +223,9 @@ const PortfolioRenderer = (() => {
     const cvBtn = meta.cvUrl ? el('a', {
       href: meta.cvUrl,
       className: 'cta-btn cta-fill',
-      html: `${Icons.download} <span>Download CV</span>`,
-      download: '',
+      html: `${Icons.download} <span>View Resume</span>`,
+      target: '_blank',
+      rel: 'noopener noreferrer',
     }) : null;
 
     hero.className = 'hero-section';
@@ -258,33 +268,25 @@ const PortfolioRenderer = (() => {
     if (!section || !(data.achievements || []).length) return;
 
     section.replaceChildren(
-      el('div', { className: 'achievement-eyebrow mb-2 ml-4', style: 'font-family: monospace; font-size: 0.75rem; color: var(--clr-gold); text-align: left; letter-spacing: 2px;' }, [
-        el('span', { text: 'KEY METRICS' })
-      ]),
       el('div', { className: 'achievement-strip reveal' },
         data.achievements.map((item) => {
           const prefix = item.prefix || '';
           const suffix = item.suffix || '';
           const hasStat = item.stat !== null && item.stat !== undefined;
 
-          const statEl = hasStat
-            ? el('div', { className: 'achievement-stat' }, [
-                el('span', {
-                  className: 'achievement-number',
-                  'data-count-to': String(item.stat),
-                  'data-prefix': prefix,
-                  'data-suffix': suffix,
-                  text: prefix + item.stat + suffix,
-                }),
-              ])
-            : el('div', { className: 'achievement-stat achievement-stat--text' }, [
-                el('span', { className: 'achievement-number', text: item.label }),
-              ]);
-
           return el('div', { className: 'achievement-item' }, [
-            statEl,
-            el('p', { className: 'achievement-label', text: hasStat ? item.label : item.detail }),
-            hasStat ? el('p', { className: 'achievement-detail', text: item.detail }) : null,
+            el('div', { className: 'achievement-stat' }, [
+              el('span', {
+                className: 'achievement-number',
+                'data-count-to': hasStat ? String(item.stat) : undefined,
+                'data-prefix': prefix || undefined,
+                'data-suffix': suffix || undefined,
+                'data-count-dir': item.countDir || 'up',
+                text: prefix + (hasStat ? item.stat : '') + suffix,
+              }),
+            ]),
+            el('p', { className: 'achievement-label', text: item.label }),
+            el('p', { className: 'achievement-detail', text: item.detail }),
           ]);
         })
       )

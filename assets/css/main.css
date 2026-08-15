@@ -55,8 +55,8 @@ html {
     --navbar-font-weight: 500;
     --navbar-font-size: 16px;
     --tabs-content-font-size: 14px;
-    --h1-font-size: 52px;
-    --h2-font-size: 38px;
+    --h1-font-size: 61px;
+    --h2-font-size: 40px;
     --h3-font-size: 26px;
     --h4-font-size: 20px;
     --p-font-size: 18px;
@@ -264,6 +264,7 @@ body {
     font-size: var(--h1-font-size);
     font-weight: 500;
     position: relative;
+    white-space: nowrap;
 }
 
 .homepage-header-text h1 span {
@@ -281,7 +282,8 @@ body {
 
 .homepage-header-text p {
     color: var(--secondary-text-color);
-    font-size: 14px;
+    font-size: 1.1rem;
+    line-height: 1.7;
     position: relative;
 }
 
@@ -1443,20 +1445,24 @@ body {
   position: fixed;
   top: 0;
   left: 0;
-  width: 20px;
-  height: 20px;
+  width: 12px;
+  height: 12px;
   background-color: var(--clr-gold);
   border-radius: 50%;
   pointer-events: none;
   z-index: 99999;
   transform: translate(-50%, -50%);
-  transition: width 0.3s, height 0.3s, background-color 0.3s;
+  transition: width 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              height 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+              background-color 0.15s ease,
+              border 0.15s ease;
+  will-change: left, top;
 }
 .custom-cursor.cursor-hover {
-  width: 50px;
-  height: 50px;
+  width: 44px;
+  height: 44px;
   background-color: transparent;
-  border: 1px solid var(--clr-gold);
+  border: 1.5px solid var(--clr-gold);
 }
 
 /* Lenis recommended CSS */
@@ -1476,13 +1482,83 @@ html.lenis, html.lenis body {
   pointer-events: none;
 }
 
+/* ── Custom Scrollbar ─────────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--clr-gold) 0%, var(--clr-orange) 100%);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--clr-gold);
+}
+/* Firefox */
+* { scrollbar-width: thin; scrollbar-color: var(--clr-gold) transparent; }
+
+/* ── Page Loader ────────────────────────────────────────────── */
+#page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  background: var(--clr-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+#page-loader.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+.loader-logo {
+  font-size: 3.5rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, var(--clr-gold), var(--clr-orange));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: loader-pulse 1.2s ease-in-out infinite alternate;
+}
+@keyframes loader-pulse {
+  from { opacity: 0.5; transform: scale(0.96); }
+  to   { opacity: 1;   transform: scale(1.02); }
+}
+.loader-bar {
+  width: 120px;
+  height: 3px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.loader-progress {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--clr-gold), var(--clr-orange));
+  border-radius: 99px;
+  animation: loader-fill 1.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes loader-fill {
+  0%   { width: 0%; }
+  60%  { width: 75%; }
+  100% { width: 100%; }
+}
+
 @media (hover: hover) and (pointer: fine) {
   body, a, button, input, select, textarea, .menu-toggle {
     cursor: none !important;
   }
-  
-  /* Disable smooth scrolling on html when Lenis is active (fallback safeguard) */
-  html {
-    scroll-behavior: auto !important;
-  }
+  html { scroll-behavior: auto !important; }
 }
+

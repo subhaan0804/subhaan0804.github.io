@@ -118,7 +118,7 @@ function initProjectFilters() {
         if (isVisible) visibleCount++;
       });
       
-      // Announce filter results to screen readers
+      // Announce filter results to screen readers only (no visible text)
       let liveRegion = document.getElementById('filter-results-announcer');
       if (!liveRegion) {
         liveRegion = document.createElement('div');
@@ -128,7 +128,7 @@ function initProjectFilters() {
         liveRegion.className = 'visually-hidden';
         document.body.appendChild(liveRegion);
       }
-      liveRegion.textContent = `Showing ${visibleCount} project${visibleCount !== 1 ? 's' : ''}`;
+      liveRegion.textContent = `${visibleCount} ${visibleCount !== 1 ? 'projects' : 'project'} shown`;
     });
 
     filtersContainer.appendChild(btn);
